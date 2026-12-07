@@ -1,0 +1,300 @@
+// Airline Maintenance System
+// ISAR - Knowledge Representation Project
+
+vocabulary V {
+
+    // Types
+    type Aircraft
+    type Task
+    type Part
+    type Technician
+    type Time
+    type Status := {Grounded, ReadyForFlight, UnderMaintenance}
+    type AircraftModel
+    type Check
+    type Record
+    type AircraftID
+
+    // Original predicates and revised counterparts
+    TaskOf: Task * Aircraft -> Bool
+    HasStatus: Aircraft * Status -> Bool
+    PerformedBy: Record * Technician -> Bool
+    Timestamp: Record * Time -> Bool
+    RequiresCheck: Task * Check -> Bool
+    CheckDone: Task * Check -> Bool
+    Certified: Part * AircraftModel -> Bool
+    UnresolvedSafetyIssue: Aircraft -> Bool
+    FlightScheduled: Aircraft * Time -> Bool
+    MaintenanceScheduled: Aircraft * Time -> Bool
+    ClearedForFlight: Aircraft -> Bool
+    Starts: Task -> Bool
+    Completed: Task -> Bool
+
+    // Newly introduced predicates
+    CriticalInspection: Aircraft * Check -> Bool
+    InspectionDone: Aircraft * Check -> Bool
+    Replaced: Part * Aircraft -> Bool
+    RecordOf: Record * Task -> Bool
+    ReplacementFor: Task * Part -> Bool
+    Qualified: Technician * AircraftModel -> Bool
+    AllInspectionsDone: Aircraft -> Bool
+    AllChecksDone: Task -> Bool
+    CanStart: Task -> Bool
+    CanClear: Aircraft -> Bool
+    GroundedAtStart: Task -> Bool
+
+    // Total functions
+    Model: total Aircraft -> AircraftModel
+    ID: total Aircraft -> AircraftID
+}
+
+theory T: V {
+
+    // R01 - Each task belongs to exactly one aircraft.
+    !t in Task:
+        ?=1 a in Aircraft: TaskOf(t, a).
+
+    // R02 - Conflicting aircraft statuses are prohibited.
+    !a in Aircraft:
+        ~(HasStatus(a, ReadyForFlight) &
+          HasStatus(a, UnderMaintenance)).
+
+    // R03 - Grounded status must be confirmed at task start.
+    !t in Task:
+        Starts(t) => GroundedAtStart(t).
+
+    // R04 - Critical inspections must be completed before clearance.
+    !a in Aircraft, c in Check:
+        ClearedForFlight(a) & CriticalInspection(a, c)
+        => InspectionDone(a, c).
+
+    // R05 - Replacement parts must be certified for the aircraft model.
+    !p in Part, a in Aircraft:
+        Replaced(p, a) => Certified(p, Model(a)).
+
+    // R06 - Every maintenance record requires a technician and timestamp.
+    !r in Record:
+        (?u in Technician: PerformedBy(r, u)) &
+        (?ts in Time: Timestamp(r, ts)).
+
+    // R07 - Flight and maintenance schedules must not overlap.
+    !a in Aircraft, ts in Time:
+        ~(FlightScheduled(a, ts) &
+          MaintenanceScheduled(a, ts)).
+
+    // R08 - Completed tasks must have all required checks completed.
+    !t in Task, c in Check:
+        Completed(t) & RequiresCheck(t, c)
+        => CheckDone(t, c).
+
+    // R09 - Unresolved safety-critical issues prohibit flight clearance.
+    !a in Aircraft:
+        UnresolvedSafetyIssue(a) => ~ClearedForFlight(a).
+
+    // R10 - Aircraft identifiers must be unique.
+    !a1, a2 in Aircraft:
+        ID(a1) = ID(a2) => a1 = a2.
+
+    // R11 - Cleared aircraft must be ready for flight.
+    !a in Aircraft:
+        ClearedForFlight(a) => HasStatus(a, ReadyForFlight).
+
+    // R12 - Aircraft under maintenance must be grounded.
+    !a in Aircraft:
+        HasStatus(a, UnderMaintenance) => HasStatus(a, Grounded).
+
+    // R13 - Active tasks imply under-maintenance status.
+    !t in Task, a in Aircraft:
+        TaskOf(t, a) & Starts(t) & ~Completed(t)
+        => HasStatus(a, UnderMaintenance).
+
+    // R14 - Every aircraft must have at least one status.
+    !a in Aircraft:
+        ?s in Status: HasStatus(a, s).
+
+    // R15 - Completed tasks must have been started.
+    !t in Task:
+        Completed(t) => Starts(t).
+
+    // R16 - Completed tasks require a maintenance record.
+    !t in Task:
+        Completed(t) => (?r in Record: RecordOf(r, t)).
+
+    // R17 - Completed checks must be required checks.
+    !t in Task, c in Check:
+        CheckDone(t, c) => RequiresCheck(t, c).
+
+    // R18 - Started tasks must have at least one required check.
+    !t in Task:
+        Starts(t) => (?c in Check: RequiresCheck(t, c)).
+
+    // R19 - At most one active maintenance task per aircraft.
+    !a in Aircraft, t1, t2 in Task:
+        TaskOf(t1, a) & TaskOf(t2, a) &
+        Starts(t1) & ~Completed(t1) &
+        Starts(t2) & ~Completed(t2)
+        => t1 = t2.
+
+    // R20 - Completed critical inspections must be required.
+    !a in Aircraft, c in Check:
+        InspectionDone(a, c) => CriticalInspection(a, c).
+
+    // R21 - Every aircraft requires at least one critical inspection.
+    !a in Aircraft:
+        ?c in Check: CriticalInspection(a, c).
+
+    // R22 - Completed replacement tasks imply installed parts.
+    !t in Task, p in Part, a in Aircraft:
+        TaskOf(t, a) & ReplacementFor(t, p) & Completed(t)
+        => Replaced(p, a).
+
+    // R23 - Replacement tasks must have required checks.
+    !t in Task, p in Part:
+        ReplacementFor(t, p)
+        => (?c in Check: RequiresCheck(t, c)).
+
+    // R24 - Each record belongs to exactly one started task.
+    !r in Record:
+        ?=1 t in Task: RecordOf(r, t).
+
+    !r in Record, t in Task:
+        RecordOf(r, t) => Starts(t).
+
+    // R25 - At most one technician per maintenance record.
+    !r in Record, u1, u2 in Technician:
+        PerformedBy(r, u1) & PerformedBy(r, u2)
+        => u1 = u2.
+
+    // R26 - At most one timestamp per maintenance record.
+    !r in Record, ts1, ts2 in Time:
+        Timestamp(r, ts1) & Timestamp(r, ts2)
+        => ts1 = ts2.
+
+    // R27 - Technicians must be qualified for the aircraft model.
+    !r in Record, t in Task, a in Aircraft, u in Technician:
+        RecordOf(r, t) & TaskOf(t, a) & PerformedBy(r, u)
+        => Qualified(u, Model(a)).
+
+    // R28 - Scheduled maintenance requires an unfinished task.
+    !a in Aircraft, ts in Time:
+        MaintenanceScheduled(a, ts)
+        => (?t in Task: TaskOf(t, a) & ~Completed(t)).
+
+    // R29 - Unresolved safety issues prohibit flight scheduling.
+    !a in Aircraft, ts in Time:
+        UnresolvedSafetyIssue(a) => ~FlightScheduled(a, ts).
+
+    // R30 - Active maintenance requires a scheduled slot.
+    !t in Task, a in Aircraft:
+        TaskOf(t, a) & Starts(t) & ~Completed(t)
+        => (?ts in Time: MaintenanceScheduled(a, ts)).
+
+        // R31 - Determine whether all critical inspections are done.
+    !a in Aircraft:
+        AllInspectionsDone(a) <=>
+        (!c in Check:
+            CriticalInspection(a, c) => InspectionDone(a, c)).
+
+    // R32 - Determine whether all required task checks are done.
+    !t in Task:
+        AllChecksDone(t) <=>
+        ((?c in Check: RequiresCheck(t, c)) &
+        (!c in Check: RequiresCheck(t, c) => CheckDone(t, c))).
+
+    // R33 - Determine whether a pending task can start.
+    !t in Task:
+        CanStart(t) <=>
+        (~Starts(t) &
+        (?c in Check: RequiresCheck(t, c)) &
+        (?a in Aircraft:
+            TaskOf(t, a) &
+            HasStatus(a, Grounded) &
+            ~HasStatus(a, ReadyForFlight) &
+            (?ts in Time: MaintenanceScheduled(a, ts)) &
+            ~(?u in Task:
+                TaskOf(u, a) & Starts(u) & ~Completed(u)) &
+            (!p in Part:
+                ReplacementFor(t, p) => Certified(p, Model(a))))).
+
+    // R34 - Determine whether an aircraft is eligible for clearance.
+    !a in Aircraft:
+        CanClear(a) <=>
+        (HasStatus(a, ReadyForFlight) &
+        AllInspectionsDone(a) &
+        ~UnresolvedSafetyIssue(a) &
+        (!t in Task: TaskOf(t, a) => Completed(t))).
+
+    // R35 - Cleared aircraft must have no unfinished tasks.
+    !a in Aircraft, t in Task:
+        ClearedForFlight(a) & TaskOf(t, a)
+        => Completed(t).
+
+}
+
+structure S: V {
+
+    // Type interpretations
+    Aircraft := {A01, A02}.
+    Task := {Task01, Task02}.
+    Part := {Part01}.
+    Technician := {Tech01}.
+    Time := {T1, T2}.
+    AircraftModel := {A320}.
+    Check := {EngineCheck, BrakeCheck}.
+    Record := {Record01}.
+    AircraftID := {ID01, ID02}.
+
+    // Aircraft and task management
+    TaskOf := {(Task01, A01), (Task02, A02)}.
+    HasStatus := {(A01, ReadyForFlight), (A02, Grounded)}.
+
+    // Maintenance records
+    PerformedBy := {(Record01, Tech01)}.
+    Timestamp := {(Record01, T1)}.
+
+    // Task checks
+    RequiresCheck := {(Task01, EngineCheck),
+                      (Task02, BrakeCheck)}.
+    CheckDone := {(Task01, EngineCheck)}.
+
+    // Certification and safety
+    Certified := {(Part01, A320)}.
+    UnresolvedSafetyIssue := {}.
+
+    // Scheduling
+    FlightScheduled := {(A01, T2)}.
+    MaintenanceScheduled := {(A02, T1)}.
+
+    // Flight clearance and task progress
+    ClearedForFlight := {A01}.
+    Starts := {Task01}.
+    Completed := {Task01}.
+
+    // Critical inspections
+    CriticalInspection := {(A01, EngineCheck),
+                           (A02, BrakeCheck)}.
+    InspectionDone := {(A01, EngineCheck)}.
+
+    // Replacement parts
+    Replaced := {(Part01, A01)}.
+    ReplacementFor := {(Task01, Part01)}.
+
+    // Record association and technician qualification
+    RecordOf := {(Record01, Task01)}.
+    Qualified := {(Tech01, A320)}.
+
+    // Historical grounded confirmation
+    GroundedAtStart := {Task01}.
+
+    // Function interpretations
+    Model := {A01 -> A320, A02 -> A320}.
+    ID := {A01 -> ID01, A02 -> ID02}.
+}
+
+procedure main() {
+    print("=== Model Checking ===")
+    print(model_check(T, S))
+
+    print("=== Model Expansion ===")
+    pretty_print(model_expand(T, S, max=1))
+}
