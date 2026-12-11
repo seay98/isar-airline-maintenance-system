@@ -8,6 +8,23 @@ Requires Python 3.13+ and uv. Run from the project directory:
 
 ```bash
 uv sync
+```
+
+### Interactive web app
+
+Start the Streamlit app in `main.py`:
+
+```bash
+uv run streamlit run main.py
+```
+
+Open the local URL printed in the terminal (usually `http://localhost:8501`). In the sidebar, choose a predefined test scenario or configure a custom scenario, then click **Run Reasoning** to check consistency and view the inferred predicates. Stop the server with `Ctrl+C`.
+
+### Command-line model
+
+To run the IDP-Z3 sample directly:
+
+```bash
 uv run idp-engine maintenance.idp
 ```
 
@@ -62,7 +79,8 @@ flowchart TD
 - `maintenance.idp`: vocabulary, rules, sample structure, and execution procedure.
 - `check_rules.py`: checks whether individual rules parse; does not validate the full theory's consistency.
 - `output_baseline.txt`: sample execution output.
-- `main.py`: placeholder Python entry point; use the command above to run the model.
+- `main.py`: interactive Streamlit app for predefined and custom scenarios.
+- `test_rules.py`: baseline facts and test scenarios used by the app.
 
 To check individual rules:
 

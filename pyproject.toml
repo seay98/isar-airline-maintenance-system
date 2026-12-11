@@ -6,4 +6,5 @@ readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
     "idp-engine>=0.12.1",
+    "streamlit>=1.68.0",
 ]
