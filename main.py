@@ -157,7 +157,7 @@ def main():
         st.write("Technician: Tech01")
 
     with right:
-        st.markdown("### A02 — A320")
+        st.markdown("### A02 — B737")
         st.write("Maintenance task: Task02")
         st.write("Required check: BrakeCheck")
         st.write("Replacement part: None")

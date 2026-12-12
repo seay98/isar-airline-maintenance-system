@@ -22,5 +22,7 @@
 [PASS] T19 - Maintenance without unfinished tasks Expected: unsat Actual: unsat
 [PASS] T20 - Clearance with unfinished tasks Expected: unsat Actual: unsat
 [PASS] T21 - Eligible but not cleared       Expected: sat   Actual: sat
+[PASS] T22 - Part certified for wrong model Expected: unsat Actual: unsat
+[PASS] T23 - Technician qualified for wrong model Expected: unsat Actual: unsat
 
-Result: 22/22 tests passed
+Result: 24/24 tests passed

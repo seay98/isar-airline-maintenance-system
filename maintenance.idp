@@ -238,7 +238,7 @@ structure S: V {
     Part := {Part01}.
     Technician := {Tech01}.
     Time := {T1, T2}.
-    AircraftModel := {A320}.
+    AircraftModel := {A320, B737}.
     Check := {EngineCheck, BrakeCheck}.
     Record := {Record01}.
     AircraftID := {ID01, ID02}.
@@ -286,7 +286,7 @@ structure S: V {
     GroundedAtStart := {Task01}.
 
     // Function interpretations
-    Model := {A01 -> A320, A02 -> A320}.
+    Model := {A01 -> A320, A02 -> B737}.
     ID := {A01 -> ID01, A02 -> ID02}.
 }
 

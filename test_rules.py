@@ -274,6 +274,22 @@ TESTS = [
             "CanClear": {"A01"},
         },
     ),
+    (
+        "T22 - Part certified for wrong model",
+        {
+            "Certified": "{(Part01, B737)}",
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T23 - Technician qualified for wrong model",
+        {
+            "Qualified": "{(Tech01, B737)}",
+        },
+        "unsat",
+        None,
+    ),
 ]
 
 

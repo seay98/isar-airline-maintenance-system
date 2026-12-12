@@ -22,5 +22,7 @@
 [PASS] T19 - Maintenance without unfinished tasks Expected: ['R28'] Actual: ['R28']
 [PASS] T20 - Clearance with unfinished tasks Expected: ['R35'] Actual: ['R35']
 [PASS] T21 - Eligible but not cleared       Expected: [] Actual: []
+[PASS] T22 - Part certified for wrong model Expected: ['R05'] Actual: ['R05']
+[PASS] T23 - Technician qualified for wrong model Expected: ['R27'] Actual: ['R27']
 
-Result: 22/22 explanation tests passed
+Result: 24/24 explanation tests passed
