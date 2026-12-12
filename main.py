@@ -5,6 +5,7 @@ from idp_engine import IDP, model_check, model_expand
 from idp_engine.Parse import TheoryBlock, Structure
 
 from test_rules import BASELINE, TESTS, update_fact
+from test_explanation import find_violated_rules
 
 
 def reason(changes):
@@ -63,13 +64,31 @@ def custom_scenario():
     }
 
 
-def show_result(result, model):
+def show_result(result, model, code):
     """Display consistency and inferred predicates."""
     st.subheader("Reasoning Results")
 
     if result == "unsat":
         st.error("UNSAT — The input facts violate the rules.")
-        st.info("Review the maintenance and safety conditions.")
+
+        with st.spinner("Identifying violated rules..."):
+            violated = find_violated_rules(code)
+
+        st.subheader("Conflict Explanation")
+
+        if violated:
+            st.metric("Violated Rules", len(violated))
+
+            for rule_id, description, formula in violated:
+                with st.container(border=True):
+                    st.markdown(f"### :red[{rule_id}]")
+                    st.write(description)
+                    st.code(formula, language="text")
+        else:
+            st.warning(
+                "No individually violated rule was identified. "
+                "The conflict may involve multiple interacting rules."
+            )
         return
 
     if result != "sat":
@@ -102,7 +121,7 @@ def main():
     c1.metric("Aircraft", 2)
     c2.metric("Business Rules", 35)
     c3.metric("Predicates", 24)
-    c4.metric("Automated Tests Passed", "12/12")
+    c4.metric("Test Scenarios", len(TESTS))
 
     st.sidebar.header("Scenario Configuration")
 
@@ -158,7 +177,7 @@ def main():
             with st.spinner("Running IDP-Z3..."):
                 result, model, code = reason(changes)
 
-            show_result(result, model)
+            show_result(result, model, code)
 
             if expected is not None:
                 if result == expected:

@@ -184,6 +184,96 @@ TESTS = [
             "CanClear": {"A01"},
         },
     ),
+    (
+        "T12 - Missing technician",
+        {
+            "PerformedBy": "{}",
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T13 - Missing timestamp",
+        {
+            "Timestamp": "{}",
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T14 - Completed but not started",
+        {
+            "Starts": "{}",
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T15 - Missing maintenance record",
+        {
+            "RecordOf": "{}",
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T16 - Unexpected check",
+        {
+            "CheckDone": ("{(Task01, EngineCheck), " "(Task01, BrakeCheck)}"),
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T17 - Unexpected inspection",
+        {
+            "InspectionDone": ("{(A01, EngineCheck), " "(A01, BrakeCheck)}"),
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T18 - Replacement not recorded",
+        {
+            "Replaced": "{}",
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T19 - Maintenance without unfinished tasks",
+        {
+            "MaintenanceScheduled": ("{(A01, T1), (A02, T1)}"),
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T20 - Clearance with unfinished tasks",
+        {
+            "HasStatus": (
+                "{(A01, ReadyForFlight), " "(A02, ReadyForFlight), " "(A02, Grounded)}"
+            ),
+            "InspectionDone": ("{(A01, EngineCheck), " "(A02, BrakeCheck)}"),
+            "ClearedForFlight": "{A01, A02}",
+        },
+        "unsat",
+        None,
+    ),
+    (
+        "T21 - Eligible but not cleared",
+        {
+            "ClearedForFlight": "{}",
+            "FlightScheduled": "{}",
+        },
+        "sat",
+        {
+            "AllInspectionsDone": {"A01"},
+            "AllChecksDone": {"Task01"},
+            "CanStart": {"Task02"},
+            "CanClear": {"A01"},
+        },
+    ),
 ]
 
 

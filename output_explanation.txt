@@ -1,0 +1,26 @@
+=== Conflict Explanation Tests ===
+
+[PASS] T00 - Baseline                       Expected: [] Actual: []
+[PASS] T01 - Conflicting statuses           Expected: ['R02'] Actual: ['R02']
+[PASS] T02 - Grounding not confirmed        Expected: ['R03'] Actual: ['R03']
+[PASS] T03 - Incomplete inspection          Expected: ['R04'] Actual: ['R04']
+[PASS] T04 - Uncertified part               Expected: ['R05'] Actual: ['R05']
+[PASS] T05 - Schedule conflict              Expected: ['R07'] Actual: ['R07']
+[PASS] T06 - Incomplete task checks         Expected: ['R08'] Actual: ['R08']
+[PASS] T07 - Unresolved safety issue        Expected: ['R09', 'R29'] Actual: ['R09', 'R29']
+[PASS] T08 - Duplicate aircraft ID          Expected: ['R10'] Actual: ['R10']
+[PASS] T09 - Unqualified technician         Expected: ['R27'] Actual: ['R27']
+[PASS] T10 - Clearance blocked              Expected: [] Actual: []
+[PASS] T11 - Maintenance not scheduled      Expected: [] Actual: []
+[PASS] T12 - Missing technician             Expected: ['R06'] Actual: ['R06']
+[PASS] T13 - Missing timestamp              Expected: ['R06'] Actual: ['R06']
+[PASS] T14 - Completed but not started      Expected: ['R15', 'R24'] Actual: ['R15', 'R24']
+[PASS] T15 - Missing maintenance record     Expected: ['R16', 'R24'] Actual: ['R16', 'R24']
+[PASS] T16 - Unexpected check               Expected: ['R17'] Actual: ['R17']
+[PASS] T17 - Unexpected inspection          Expected: ['R20'] Actual: ['R20']
+[PASS] T18 - Replacement not recorded       Expected: ['R22'] Actual: ['R22']
+[PASS] T19 - Maintenance without unfinished tasks Expected: ['R28'] Actual: ['R28']
+[PASS] T20 - Clearance with unfinished tasks Expected: ['R35'] Actual: ['R35']
+[PASS] T21 - Eligible but not cleared       Expected: [] Actual: []
+
+Result: 22/22 explanation tests passed

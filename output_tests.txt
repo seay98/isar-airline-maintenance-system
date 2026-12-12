@@ -12,5 +12,15 @@
 [PASS] T09 - Unqualified technician         Expected: unsat Actual: unsat
 [PASS] T10 - Clearance blocked              Expected: sat   Actual: sat
 [PASS] T11 - Maintenance not scheduled      Expected: sat   Actual: sat
+[PASS] T12 - Missing technician             Expected: unsat Actual: unsat
+[PASS] T13 - Missing timestamp              Expected: unsat Actual: unsat
+[PASS] T14 - Completed but not started      Expected: unsat Actual: unsat
+[PASS] T15 - Missing maintenance record     Expected: unsat Actual: unsat
+[PASS] T16 - Unexpected check               Expected: unsat Actual: unsat
+[PASS] T17 - Unexpected inspection          Expected: unsat Actual: unsat
+[PASS] T18 - Replacement not recorded       Expected: unsat Actual: unsat
+[PASS] T19 - Maintenance without unfinished tasks Expected: unsat Actual: unsat
+[PASS] T20 - Clearance with unfinished tasks Expected: unsat Actual: unsat
+[PASS] T21 - Eligible but not cleared       Expected: sat   Actual: sat
 
-Result: 12/12 tests passed
+Result: 22/22 tests passed
